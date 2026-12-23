@@ -1,10 +1,10 @@
-# TP-16 — Sistema de Reservas de Salas con Integración Meteorológica y Pruebas Automatizadas
+# TP-17 — Sistema de Reservas de Salas: Despliegue en Vercel
 
 ## Descripción
 
 Aplicación web desarrollada con Node.js, Express, EJS, MongoDB Atlas y Mongoose para gestionar reservas de salas.
 
-Este trabajo práctico continúa el TP15 e incorpora la consulta meteorológica mediante Open-Meteo, un modo local con datos ficticios, un controlador refactorizado y pruebas automatizadas con node:test. Se conservan las funcionalidades de seguridad del TP15:
+Este trabajo práctico continúa el TP16 y despliega la aplicación Express en Vercel, con MongoDB Atlas y sesiones persistentes. El TP16 incorporó la consulta meteorológica mediante Open-Meteo, un modo local con datos ficticios, un controlador refactorizado y pruebas automatizadas con node:test. Se conservan las funcionalidades de seguridad del TP15:
 
 - Asociación de reservas con usuarios propietarios.
 - Autorización de operaciones según la propiedad de cada reserva.
@@ -18,7 +18,9 @@ Se mantienen las funcionalidades CRUD, autenticación, sesiones persistentes, b�
 
 ## Tecnologías utilizadas
 
-- Node.js 24.
+- Node.js 24 (entorno local heredado).
+- Vercel.
+- Git y GitHub.
 - JavaScript.
 - Express.js.
 - MongoDB Atlas.
@@ -40,6 +42,10 @@ Se mantienen las funcionalidades CRUD, autenticación, sesiones persistentes, b�
 - node:test y node:assert/strict.
 
 ## Estructura del proyecto
+
+- `app.js`: punto de entrada del despliegue en Vercel.
+- `vercel.json`: configuración del despliegue.
+- `src/configuracion.js`: configuración de la aplicación.
 
 - `src/config/`: configuración del entorno, conexión a MongoDB y sesiones.
 - `src/controladores/`: controladores de reservas, autenticación y clima.
@@ -71,7 +77,7 @@ npm ci
 ```env
 PORT=3000
 NODE_ENV=development
-MONGODB_URI=mongodb+srv://USUARIO:CONTRASENA@CLUSTER/reservas_salas_u16
+MONGODB_URI=mongodb+srv://USUARIO:CONTRASENA@CLUSTER/reservas_salas_u17
 SESSION_SECRET=REEMPLAZAR_POR_UN_SECRETO_ALEATORIO
 CLIMA_MODO=local
 ```
@@ -86,7 +92,7 @@ El archivo `.env` contiene información privada y no debe incluirse en el reposi
 
 ## Base de datos
 
-Para este TP se propone utilizar `reservas_salas_u16`; verificar que coincida con la URI configurada en `.env`.
+Se propone `reservas_salas_u17` como nombre de base independiente. El nombre efectivo de producción depende de `MONGODB_URI` y no se confirmó durante esta revisión.
 
 | Colección | Descripción |
 |---|---|
@@ -314,7 +320,7 @@ Entre las cabeceras configuradas se encuentran:
 
 La configuración permite utilizar HTTP durante el desarrollo local.
 
-Las políticas relacionadas con HTTPS se habilitan en producción. La configuración definitiva del despliegue y del proxy inverso queda fuera del alcance de este trabajo práctico.
+Las políticas relacionadas con HTTPS se habilitan en producción. En el TP17 se verificó el funcionamiento de la autenticación y las sesiones sobre HTTPS en Vercel.
 
 ## Funcionalidades de reservas
 
@@ -452,7 +458,7 @@ GET /api/reservas/consulta?q=ana&sala=Sala%20Norte&orden=personas-desc&pagina=1&
 
 Se pueden utilizar las siguientes variables de entorno:
 
-- `baseUrl`: http://localhost:3000
+- `baseUrl`: http://localhost:3000 (local) o https://tp-17-salas-vercel.vercel.app (producción)
 - `csrfToken`: token obtenido desde la API.
 - `idReserva`: identificador de la reserva seleccionada.
 
@@ -476,8 +482,8 @@ X-CSRF-Token: {{csrfToken}}
 
 ```json
 {
-  "estudiante": "Estudiante de prueba TP16",
-  "email": "prueba16@example.com",
+  "estudiante": "Estudiante de prueba TP17",
+  "email": "prueba17@example.com",
   "sala": "Sala Norte",
   "fecha": "2026-12-22",
   "turno": "Mañana",
@@ -532,7 +538,7 @@ Se contemplan respuestas HTTP no exitosas del proveedor, datos inválidos, error
 
 En `src/controladores/clima.js`, la función interna `obtenerClima()` centraliza la consulta al servicio y la selección del estado HTTP: 200 cuando los datos están disponibles y 503 cuando no lo están. Los controladores `mostrarClima` y `consultarClimaApi` reutilizan esta función para renderizar HTML o devolver JSON, respectivamente.
 
-## Pruebas automatizadas del TP16
+## Pruebas automatizadas del TP17
 
 El archivo `tests/clima.test.js` utiliza `node:test` y `node:assert/strict`. Se inyecta una función `solicitar` simulada para evitar depender de la red o de la disponibilidad del proveedor.
 
@@ -554,7 +560,7 @@ Resultado de la ejecución de pruebas automatizadas:
  fail 0
 ```
 
-La ejecución anterior fue exitosa antes de renombrar la carpeta de `test` a `tests`. Después del cambio se confirmó la revisión de formato; queda pendiente confirmar una nueva ejecución de `npm test`. No se confirmó de forma independiente la respuesta de `/api/clima` ni la conexión real con Open-Meteo. Las pruebas automatizadas no cubren todos los casos de error posibles.
+En el TP17 se ejecutó nuevamente `npm test` con dos pruebas exitosas, tanto en la revisión local como en los registros de compilación de Vercel. No se confirmó de forma independiente `/api/clima` ni el modo externo de Open-Meteo. Las pruebas automatizadas no cubren todos los casos de error posibles.
 
 ## Pruebas funcionales heredadas del TP15
 
@@ -605,7 +611,7 @@ El README del TP15 registra las siguientes pruebas con dos cuentas ficticias. Se
 | Consulta de reserva inexistente | HTTP 404 |
 | Sexto intento fallido de autenticación | HTTP 429 |
 
-Las pruebas adicionales de Postman correspondientes a esta matriz no se ejecutaron de forma individual durante la revisión final.
+Las pruebas adicionales de Postman correspondientes a esta matriz no se ejecutaron de forma individual durante la revisión final del TP16. La prueba PATCH en producción del TP17 se documenta más adelante.
 
 ## Verificación del código
 
@@ -674,10 +680,70 @@ No se utilizó npm audit fix --force.
 - Helmet incorpora cabeceras HTTP de seguridad.
 - No se incorporan JWT ni roles de usuario.
 
+## Despliegue en Vercel
+
+- Repositorio: https://github.com/federicomoyetta/TP17-salas-vercel
+- Rama: `main`.
+- Proyecto Vercel: `tp-17-salas-vercel`.
+- Aplicación pública: https://tp-17-salas-vercel.vercel.app
+- Framework: Express.
+- Directorio raíz: `./`.
+- Despliegue inicial verificado: commit `df1bd1a`, estado Ready (Production).
+
+### Configuración de producción
+
+En Vercel se configuraron las siguientes variables para Production, sin publicar sus valores privados:
+
+| Variable | Finalidad |
+|---|---|
+| MONGODB_URI | Conexión a MongoDB Atlas |
+| SESSION_SECRET | Firma de las cookies de sesión |
+| CLIMA_MODO | Selección del modo meteorológico |
+
+El valor efectivo de CLIMA_MODO no se confirmó en esta revisión. La configuración de red de Atlas permitía conexiones desde `0.0.0.0/0`; este acceso amplio facilita el despliegue, pero debe limitarse cuando la infraestructura permita hacerlo. Se deben mantener credenciales robustas y permisos mínimos.
+
+### Registros del despliegue
+
+Los Build Logs mostraron dos pruebas aprobadas y compilación exitosa. Vercel detectó `app.js` y `src/app.js` y seleccionó el primero como entrada. Los Runtime Logs confirmaron la conexión a MongoDB y una respuesta HTTP 200 de la página inicial. Se observaron respuestas 404 para archivos de favicon, sin impedir el funcionamiento de la aplicación.
+
+## Pruebas funcionales del TP17 en producción
+
+| Verificación | Resultado observado |
+|---|---|
+| Página de inicio y navegación | Correcto |
+| GET /estado | Servicio activo, 0 reservas inicialmente |
+| Listado público de reservas | Correcto |
+| Registro de usuario | Correcto |
+| Inicio de sesión y persistencia | Correcto |
+| Creación de reserva desde la web | Correcto |
+| GET /api/reservas/consulta | JSON con reserva y paginación |
+| PATCH con CSRF inválido | HTTP 403 |
+| PATCH con cookie y CSRF válidos | HTTP 200, objeto actualizado |
+| Consulta web posterior al PATCH | Estado confirmada |
+| GET /clima | Visualización correcta |
+| npm run format y npm run check | Correcto |
+| npm test | 2 aprobadas, 0 fallidas |
+
+### Evidencia de actualización parcial mediante Postman
+
+```http
+PATCH /api/reservas/:id
+Content-Type: application/json
+X-CSRF-Token: {{csrfToken}}
+```
+
+```json
+{
+  "estado": "confirmada"
+}
+```
+
+La primera solicitud fue rechazada con HTTP 403 por token CSRF inválido. Después de configurar el encabezado y la cookie `reservas.sid` de la misma sesión, la solicitud devolvió HTTP 200 con la reserva actualizada. Se conservaron los demás campos y se comprobó el estado confirmado en la interfaz web. No se incluyen valores de cookies ni tokens en la documentación.
+
+### Alcance de las verificaciones
+
+Las pruebas heredadas del TP15 se mantienen como antecedentes. No se repitieron individualmente todas las operaciones CRUD, los casos de autorización, el cierre de sesión, la inspección del hash ni la auditoría de dependencias en producción. El contador de intentos fallidos en memoria no es distribuido y puede reiniciarse entre instancias de Vercel. La comprobación meteorológica web no demuestra por sí sola una consulta externa real.
+
 ## Conclusión
 
-El TP16 amplía el sistema de reservas del TP15 mediante la integración de un servicio meteorológico externo, un modo local reproducible y pruebas automatizadas independientes de la red.
-
-Se mantienen las funcionalidades CRUD, las consultas públicas, la autenticación, las sesiones persistentes y los mecanismos de seguridad heredados. La refactorización del controlador meteorológico centraliza la lógica compartida sin modificar el comportamiento de las rutas.
-
-Las dos pruebas automatizadas ejecutadas resultaron exitosas y la revisión de formato final fue satisfactoria. Las verificaciones pendientes se detallan en la sección de pruebas del TP16.
+El TP17 completa el despliegue del sistema de reservas en Vercel con persistencia en MongoDB Atlas. Se verificaron la navegación pública, el registro, la autenticación, la creación de reservas, la consulta paginada y la actualización parcial protegida por CSRF, además de la visualización meteorológica. Las pruebas automatizadas y la revisión de formato y calidad fueron satisfactorias. Las verificaciones no realizadas se identifican explícitamente en este documento.
