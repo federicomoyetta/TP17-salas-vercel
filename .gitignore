@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+mongo_clave.txt
+*.pdf
+.vercel/

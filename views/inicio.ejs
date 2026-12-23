@@ -1,0 +1,26 @@
+<section>
+  <h2>Bienvenido</h2>
+
+  <p>
+    Este sitio permite consultar las salas de estudio disponibles y gestionar
+    reservas para estudiantes.
+  </p>
+
+  <p>
+    Las reservas se almacenan de forma persistente en MongoDB Atlas.
+  </p>
+
+  <p>
+    Para crear, modificar o eliminar reservas es necesario iniciar sesión.
+  </p>
+
+  <nav aria-label="Acciones">
+    <ul>
+      <li><a href="/reservas">Ver listado de reservas</a></li>
+
+      <% if (usuario) { %>
+        <li><a href="/reservas/nueva">Crear una nueva reserva</a></li>
+      <% } %>
+    </ul>
+  </nav>
+</section>

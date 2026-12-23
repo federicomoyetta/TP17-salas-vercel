@@ -1,0 +1,47 @@
+<section class="detalle">
+  <h1><%= titulo %></h1>
+
+  <p>Consultá las condiciones meteorológicas de la ciudad antes de salir hacia la sala.</p>
+
+  <% if (clima.disponible) { %>
+
+    <h2><%= clima.localidad %></h2>
+
+    <p>
+      <strong>Temperatura:</strong> <%= clima.temperatura %> °C
+    </p>
+
+    <p>
+      <strong>Velocidad del viento:</strong> <%= clima.viento %> km/h
+    </p>
+
+    <p>
+      <strong>Fecha y hora del dato:</strong> <%= clima.hora %>
+    </p>
+
+    <% if (clima.fuente === "ejemplo-local") { %>
+      <p>
+        <strong>Fuente:</strong> Ejemplo local (datos ficticios).
+      </p>
+    <% } else { %>
+      <p>
+        <strong>Fuente:</strong>
+        <a href="https://open-meteo.com/">Open-Meteo</a>
+      </p>
+    <% } %>
+
+  <% } else { %>
+
+    <p>Información meteorológica no disponible.</p>
+    <p><%= clima.mensaje %></p>
+
+  <% } %>
+
+  <p>
+    <a href="/reservas">Ir al listado de reservas</a>
+  </p>
+
+  <p>
+    <a href="/">Volver al inicio</a>
+  </p>
+</section>
